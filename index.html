@@ -71,9 +71,9 @@
 
 <script>
 (() => {
-  const LABELS = { whatsapp: "WhatsApp", sms: "SMS", imessage: "iMessage", email: "Mail",
+  const LABELS = { whatsapp: "WhatsApp", whatsapp_groupe: "WhatsApp", sms: "SMS", imessage: "iMessage", email: "Mail",
     messenger: "Messenger", instagram: "Instagram", telegram: "Telegram", signal: "Signal", autre: "" };
-  const PREFILL = new Set(["whatsapp", "sms", "imessage", "email", "telegram"]);
+  const PREFILL = new Set(["whatsapp", "whatsapp_groupe", "sms", "imessage", "email", "telegram"]);
 
   function decode(s) {
     s = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -97,6 +97,7 @@
     const h = target.replace(/^@/, "");
     switch (channel) {
       case "whatsapp": { const n = phone(target).replace("+", ""); return n ? `https://wa.me/${n}?text=${t}` : `https://wa.me/?text=${t}`; }
+      case "whatsapp_groupe": return `https://wa.me/?text=${t}`;
       case "sms": case "imessage": return `sms:${target.includes("@") ? target : phone(target)}&body=${t}`;
       case "email": return `mailto:${target}?subject=${encodeURIComponent(subject || "Joyeux anniversaire !")}&body=${t}`;
       case "telegram": return h ? `https://t.me/${h}` : `tg://msg?text=${t}`;
@@ -147,7 +148,7 @@
   app.innerHTML = `
     <p class="eyebrow">Aujourd'hui</p>
     <h1>Anniversaire de ${esc(data.n)}</h1>
-    <p class="meta">${data.a ? esc(data.a) + " ans · " : ""}${label ? "par " + esc(label) : "à copier-coller"}</p>
+    <p class="meta">${data.a ? esc(data.a) + " ans · " : ""}${channel === "whatsapp_groupe" ? "dans le groupe WhatsApp" + (data.g ? " « " + esc(data.g) + " »" : "") : label ? "par " + esc(label) : "à copier-coller"}</p>
     ${variants.length > 1 ? `<p class="label">Choisis une proposition</p>
       <div class="variants">${variants.map((v, i) =>
         `<button class="variant" type="button" data-i="${i}" aria-pressed="${i === 0}">${esc(v)}</button>`).join("")}</div>` : ""}
@@ -159,7 +160,7 @@
   bar.innerHTML = `<div class="bar-inner">
       ${label ? `<a class="btn primary" id="send" href="#">${prefill ? "Ouvrir " + esc(label) : "Copier et ouvrir " + esc(label)}</a>` : ""}
       <button class="btn ${label ? "secondary" : "primary"}" id="copy" type="button">Copier le message</button>
-      <p class="hint" id="hint">${label && !prefill ? esc(label) + " ne permet pas de pré-remplir : colle le message une fois la conversation ouverte." : ""}</p>
+      <p class="hint" id="hint">${channel === "whatsapp_groupe" ? "WhatsApp va te demander où envoyer : choisis le groupe" + (data.g ? " « " + esc(data.g) + " »" : "") + "." : label && !prefill ? esc(label) + " ne permet pas de pré-remplir : colle le message une fois la conversation ouverte." : ""}</p>
     </div>`;
   document.body.appendChild(bar);
 
